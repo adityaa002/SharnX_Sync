@@ -2,18 +2,27 @@
 :root {
   color-scheme: dark;
 
-  --color-bg: #10141f;
-  --color-surface: #171d2b;
-  --color-field: #0c101a;
-  --color-border: #2b3448;
-  --color-input-border: #55617c;
-  --color-text: #e9edf5;
-  --color-muted: #9aa5bd;
-  --color-accent: #7cb7ff;
-  --color-accent-hover: #a0ccff;
-  --color-accent-warm: #ffb86b;
-  --color-on-accent: #08121f;
-  --color-error: #ff9b9b;
+  --color-bg: #050505;
+  --color-surface: #111216;
+  --color-field: #0b0c0e;
+  --color-border: #29333d;
+  --color-input-border: #53616b;
+  --color-text: #f7f3ef;
+  --color-muted: #b8b2b4;
+  --color-accent: #813772;
+  --color-accent-hover: #a34a91;
+  --color-accent-warm: #e05a3b;
+  --color-accent-rgb: 129 55 114;
+  --color-ink: #062f4f;
+  --color-ink-rgb: 6 47 79;
+  --color-embers: #b82601;
+  --color-embers-rgb: 184 38 1;
+  --color-teal: #57b9ad;
+  --color-teal-rgb: 87 185 173;
+  --color-posy-soft: #332033;
+  --color-accent-soft: #102b3f;
+  --color-on-accent: #fff8f2;
+  --color-error: #f0907e;
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
@@ -32,7 +41,20 @@
 body {
   margin: 0;
   color: var(--color-text);
-  background: var(--color-bg);
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(ellipse at 12% 4%, rgb(var(--color-ink-rgb) / 76%), transparent 46%),
+    radial-gradient(ellipse at 54% 17%, rgb(var(--color-accent-rgb) / 42%), transparent 43%),
+    radial-gradient(ellipse at 92% 90%, rgb(var(--color-embers-rgb) / 34%), transparent 40%),
+    linear-gradient(rgb(var(--color-teal-rgb) / 3%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--color-teal-rgb) / 3%) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    auto,
+    48px 48px,
+    48px 48px;
+  background-attachment: fixed;
   font-family: var(--font-sans);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -96,4 +118,119 @@ input {
 
 .primary-button:hover {
   background: var(--color-accent-hover);
+}
+
+button {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.primary-button:not(:disabled):hover {
+  box-shadow: 0 6px 20px rgb(var(--color-accent-rgb) / 24%);
+}
+
+.room-page .chat-pane .chat-heading {
+  gap: 1rem;
+  padding: 0.75rem 0.875rem;
+  background: linear-gradient(
+    105deg,
+    rgb(var(--color-ink-rgb) / 58%),
+    rgb(var(--color-accent-rgb) / 20%) 48%,
+    transparent 80%
+  );
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.room-page .online-count {
+  color: var(--color-teal);
+  background: rgb(var(--color-teal-rgb) / 10%);
+}
+
+.room-page .chat-expiry {
+  flex-shrink: 0;
+  padding: 0.3rem 0.6rem;
+  color: var(--color-teal);
+  background: rgb(var(--color-teal-rgb) / 10%);
+  border: 1px solid rgb(var(--color-teal-rgb) / 28%);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.room-page .chat-messages.empty-chat {
+  display: grid;
+  place-items: center;
+}
+
+.room-page .chat-empty-state {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: min(100%, 34rem);
+  margin: auto;
+  padding: 1.25rem;
+  background: linear-gradient(
+    115deg,
+    rgb(var(--color-ink-rgb) / 66%),
+    rgb(var(--color-accent-rgb) / 18%) 52%,
+    var(--color-field)
+  );
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.room-page .chat-empty-state > span {
+  display: grid;
+  flex: 0 0 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  color: var(--color-accent);
+  background: rgb(var(--color-teal-rgb) / 14%);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.room-page .chat-empty-state p {
+  margin: 0.25rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.room-page .chat-pane .chat-compose {
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: linear-gradient(
+    105deg,
+    rgb(var(--color-ink-rgb) / 52%),
+    rgb(var(--color-accent-rgb) / 12%) 46%,
+    var(--color-field)
+  );
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.room-page .chat-compose .primary-button {
+  width: auto;
+  min-height: 3rem;
+  flex: 0 0 7rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

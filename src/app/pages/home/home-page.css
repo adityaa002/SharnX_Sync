@@ -28,6 +28,16 @@ h1 {
 
 h1 span {
   display: block;
+  opacity: 0;
+  animation: hero-line-in 650ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+h1 span:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+h1 span:nth-child(3) {
+  animation-delay: 240ms;
 }
 
 /* A resting text cursor after the final word. */
@@ -39,6 +49,11 @@ h1 span {
   margin-left: 0.12em;
   vertical-align: -0.08em;
   background: var(--color-accent);
+  animation: cursor-blink 1s steps(2, start) infinite;
+}
+
+.last-line {
+  color: var(--color-accent);
 }
 
 .intro p {
@@ -50,9 +65,30 @@ h1 span {
 
 .panel {
   padding: 1.5rem;
-  background: var(--color-surface);
+  background:
+    linear-gradient(
+      135deg,
+      rgb(var(--color-ink-rgb) / 62%),
+      rgb(var(--color-accent-rgb) / 18%) 48%,
+      rgb(var(--color-embers-rgb) / 18%)
+    ),
+    var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 12px;
+  box-shadow:
+    0 16px 48px rgb(0 0 0 / 26%),
+    0 0 36px rgb(var(--color-embers-rgb) / 12%);
+  animation: panel-rise-in 650ms 180ms ease-out both;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.panel:hover {
+  border-color: rgb(var(--color-accent-rgb) / 42%);
+  box-shadow:
+    0 18px 54px rgb(0 0 0 / 28%),
+    0 0 42px rgb(var(--color-accent-rgb) / 12%);
 }
 
 .mode-switch {
@@ -82,7 +118,8 @@ h1 span {
 
 .mode-switch button[aria-pressed='true'] {
   color: var(--color-text);
-  background: var(--color-border);
+  background: var(--color-posy-soft);
+  box-shadow: inset 0 0 0 1px rgb(var(--color-accent-rgb) / 48%);
 }
 
 .notice {
@@ -103,5 +140,46 @@ h1 span {
     justify-content: center;
     gap: 2rem;
     padding: 2.5rem 0;
+  }
+}
+
+@keyframes hero-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes panel-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cursor-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  h1 span,
+  .last-line::after,
+  .panel {
+    animation: none;
+    opacity: 1;
+  }
+
+  .panel {
+    transition: none;
   }
 }

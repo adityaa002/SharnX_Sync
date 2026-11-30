@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { BrandLogo } from '../../components/brand-logo/brand-logo';
 import { CreateRoomRequest, JoinRoomRequest } from '../../models/room-request';
 import { RoomService } from '../../services/room.service';
@@ -17,7 +18,9 @@ export class HomePage {
   protected readonly mode = signal<HomeMode>('create');
   protected readonly notice = signal('');
   protected readonly creating = signal(false);
+  protected readonly joining = signal(false);
   private readonly roomService = inject(RoomService);
+  private readonly router = inject(Router);
 
   protected selectMode(mode: HomeMode): void {
     this.mode.set(mode);
@@ -32,7 +35,7 @@ export class HomePage {
 
     try {
       const roomCode = await this.roomService.createRoom(request);
-      this.notice.set(`Room created. Share this room code: ${roomCode}`);
+      await this.openRoom(roomCode, request.displayName);
     } catch (error) {
       const details = error instanceof Error ? error.message : 'Unexpected error.';
       this.notice.set(`Could not create room: ${details}`);
@@ -41,7 +44,27 @@ export class HomePage {
     }
   }
 
-  protected joinRoom(_request: JoinRoomRequest): void {
-    this.notice.set('Joining rooms is not available yet. You have not joined a room.');
+  protected async joinRoom(request: JoinRoomRequest): Promise<void> {
+    if (this.joining()) return;
+
+    this.joining.set(true);
+    this.notice.set('');
+
+    try {
+      await this.openRoom(request.roomCode.trim().toUpperCase(), request.displayName);
+    } catch (error) {
+      const details = error instanceof Error ? error.message : 'Unexpected error.';
+      this.notice.set(`Could not open room: ${details}`);
+    } finally {
+      this.joining.set(false);
+    }
+  }
+
+  private async openRoom(roomCode: string, displayName: string): Promise<void> {
+    const navigated = await this.router.navigate(['/rooms', roomCode], {
+      state: { displayName },
+    });
+
+    if (!navigated) throw new Error('Could not navigate to the room.');
   }
 }

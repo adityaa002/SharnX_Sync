@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { CreateRoomRequest } from '../../models/room-request';
 import { RoomService } from '../../services/room.service';
 import { HomePage } from './home-page';
@@ -7,14 +8,25 @@ describe('HomePage', () => {
   let fixture: ComponentFixture<HomePage>;
   let page: HTMLElement;
   let createRoom: (request: CreateRoomRequest) => Promise<string>;
+  let navigations: string[][];
 
   beforeEach(async () => {
     createRoom = async () => 'room-code-123';
+    navigations = [];
     await TestBed.configureTestingModule({
       providers: [
         {
           provide: RoomService,
           useValue: { createRoom: (request: CreateRoomRequest) => createRoom(request) },
+        },
+        {
+          provide: Router,
+          useValue: {
+            navigate: (commands: string[]) => {
+              navigations.push(commands);
+              return Promise.resolve(true);
+            },
+          },
         },
       ],
     }).compileComponents();
@@ -68,12 +80,11 @@ describe('HomePage', () => {
     expect(find('.notice').textContent).toBe('');
   });
 
-  it('creates a room and shows its shareable room code', async () => {
+  it('creates a room and opens its editor', async () => {
     await type('#create-display-name', 'Asha');
     await click('app-create-room-form button[type="submit"]');
 
-    expect(find('.notice').textContent).toContain('Room created');
-    expect(find('.notice').textContent).toContain('room-code-123');
+    expect(navigations).toEqual([['/rooms', 'room-code-123']]);
   });
 
   it('shows database errors when room creation fails', async () => {
@@ -86,12 +97,12 @@ describe('HomePage', () => {
     expect(find('.notice').textContent).toContain('Supabase is unavailable.');
   });
 
-  it('says that nobody joined while rooms are unavailable', async () => {
+  it('opens the editor for the entered room code', async () => {
     await showJoinForm();
-    await type('#join-room-code', 'abc123');
+    await type('#join-room-code', 'bzvx8j6gfa');
     await type('#join-display-name', 'Asha');
     await click('app-join-room-form button[type="submit"]');
 
-    expect(find('.notice').textContent).toContain('You have not joined a room');
+    expect(navigations).toEqual([['/rooms', 'BZVX8J6GFA']]);
   });
 });

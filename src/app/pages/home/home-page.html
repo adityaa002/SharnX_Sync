@@ -33,7 +33,11 @@
         [pending]="creating()"
         (createRequested)="createRoom($event)"
       />
-      <app-join-room-form [hidden]="mode() !== 'join'" (joinRequested)="joinRoom($event)" />
+      <app-join-room-form
+        [hidden]="mode() !== 'join'"
+        [pending]="joining()"
+        (joinRequested)="joinRoom($event)"
+      />
 
       <p class="notice" role="status">{{ notice() }}</p>
     </section>

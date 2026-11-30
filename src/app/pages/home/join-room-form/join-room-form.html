@@ -36,5 +36,7 @@
     }
   </div>
 
-  <button type="submit" class="primary-button">Join room</button>
+  <button type="submit" class="primary-button" [disabled]="pending()">
+    {{ pending() ? 'Joining room...' : 'Join room' }}
+  </button>
 </form>

@@ -1,4 +1,4 @@
-import { Component, inject, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DISPLAY_NAME_MAX_LENGTH } from '../../../models/display-name';
 import { JoinRoomRequest } from '../../../models/room-request';
@@ -11,6 +11,7 @@ import { trimmedRequired } from '../../../validators/trimmed-required.validator'
 })
 export class JoinRoomForm {
   readonly joinRequested = output<JoinRoomRequest>();
+  readonly pending = input(false);
 
   protected readonly maxNameLength = DISPLAY_NAME_MAX_LENGTH;
   protected readonly form = inject(NonNullableFormBuilder).group({

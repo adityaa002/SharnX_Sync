@@ -1,0 +1,236 @@
+<div class="room-page">
+  <header class="room-header">
+    <a class="brand" href="/">SharnX <span>Sync</span></a>
+    <div class="room-details">
+      <div>
+        <p class="room-label">Room code</p>
+        <strong class="room-code">{{ roomCode }}</strong>
+      </div>
+      <button type="button" class="secondary-button" (click)="copyRoomCode()">Copy code</button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <main class="room-error" role="alert">
+      <h1>Could not open this room</h1>
+      <p>{{ error() }}</p>
+      <a href="/">Back to home</a>
+    </main>
+  } @else {
+    <main class="workspace">
+      <div class="workspace-toolbar">
+        <div>
+          <strong>JavaScript</strong>
+          <span>Hosted by {{ hostDisplayName() }}</span>
+          <span class="sync-status" role="status" aria-live="polite">
+            {{ loading() ? 'Loading workspace...' : syncStatus() }}
+          </span>
+        </div>
+        <div class="participant-list" aria-label="People in this room">
+          <span class="online-count">{{ participants().length }} online</span>
+          @for (participant of participants(); track participant.userId) {
+            <span class="participant" [title]="participant.displayName">
+              {{ participant.displayName }}
+            </span>
+          }
+        </div>
+      </div>
+
+      <nav class="workspace-tabs" aria-label="Workspace tools">
+        <button
+          type="button"
+          [attr.aria-pressed]="activePane() === 'editor'"
+          (click)="setPane('editor')"
+        >
+          Editor
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="activePane() === 'compare'"
+          (click)="setPane('compare')"
+        >
+          Compare
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="activePane() === 'files'"
+          (click)="setPane('files')"
+        >
+          Files
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="activePane() === 'chat'"
+          (click)="setPane('chat')"
+        >
+          Temp chat
+        </button>
+      </nav>
+
+      @if (actionError()) {
+        <p class="action-error" role="alert">{{ actionError() }}</p>
+      }
+
+      <section
+        class="pane editor-pane"
+        [hidden]="activePane() !== 'editor'"
+        aria-label="Shared editor"
+      >
+        <div #editorHost class="editor-host"></div>
+      </section>
+
+      <section
+        class="pane compare-pane"
+        [hidden]="activePane() !== 'compare'"
+        aria-label="Code comparison"
+      >
+        <div class="tool-header">
+          <div>
+            <h2>Compare a checkpoint</h2>
+            <p>Save a checkpoint, then compare it with the current shared code.</p>
+          </div>
+          <div class="snapshot-actions">
+            <input
+              type="text"
+              aria-label="Checkpoint name"
+              maxlength="60"
+              [value]="snapshotTitle()"
+              (input)="onSnapshotTitleInput($event)"
+            />
+            <button
+              type="button"
+              class="primary-button"
+              [disabled]="savingSnapshot()"
+              (click)="saveSnapshot()"
+            >
+              {{ savingSnapshot() ? 'Saving...' : 'Save checkpoint' }}
+            </button>
+            <select
+              aria-label="Checkpoint to compare"
+              [value]="selectedVersionId()"
+              (change)="selectVersion($event)"
+            >
+              @for (version of versions(); track version.id) {
+                <option [value]="version.id">
+                  {{ version.title }} · {{ formatTime(version.created_at) }}
+                </option>
+              }
+            </select>
+          </div>
+        </div>
+        @if (!versions().length) {
+          <p class="empty-state">No checkpoints yet. Save one to compare code changes.</p>
+        }
+        <div #diffHost class="diff-host" [hidden]="!versions().length"></div>
+      </section>
+
+      <section
+        class="pane files-pane"
+        [hidden]="activePane() !== 'files'"
+        aria-label="Shared files"
+      >
+        <div class="tool-header">
+          <div>
+            <h2>Shared files</h2>
+            <p>Room members can download these files. Maximum file size: 10 MB.</p>
+          </div>
+          <input #fileInput class="file-input" type="file" hidden (change)="uploadFile($event)" />
+          <button
+            type="button"
+            class="primary-button"
+            [disabled]="uploadingFile()"
+            (click)="fileInput.click()"
+          >
+            {{ uploadingFile() ? 'Uploading...' : 'Share a file' }}
+          </button>
+        </div>
+        @if (files().length) {
+          <ul class="file-list">
+            @for (file of files(); track file.id) {
+              <li>
+                <div>
+                  <strong>{{ file.file_name }}</strong>
+                  <span
+                    >{{ formatFileSize(file.file_size) }} · {{ formatTime(file.created_at) }}</span
+                  >
+                </div>
+                <div class="file-actions">
+                  <button type="button" class="secondary-button" (click)="downloadFile(file)">
+                    Download
+                  </button>
+                  @if (isOwnFile(file)) {
+                    <button type="button" class="secondary-button" (click)="deleteFile(file)">
+                      Remove
+                    </button>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty-state">No files shared yet.</p>
+        }
+      </section>
+
+      <section
+        class="pane chat-pane"
+        [hidden]="activePane() !== 'chat'"
+        aria-label="Temporary room chat"
+      >
+        <div class="chat-heading">
+          <div>
+            <h2>Room chat</h2>
+            <p>Quick notes, snippets, and links for everyone here.</p>
+          </div>
+          <span class="chat-expiry">24H AUTO-CLEAR</span>
+        </div>
+        <div
+          class="chat-messages"
+          [class.empty-chat]="!messages().length"
+          aria-live="polite"
+        >
+          @if (!messages().length) {
+            <div class="chat-empty-state">
+              <span aria-hidden="true">01</span>
+              <div>
+                <strong>Start the conversation</strong>
+                <p>Share a quick thought or code snippet with your collaborators.</p>
+              </div>
+            </div>
+          }
+          @for (message of messages(); track message.id) {
+            <article class="chat-message">
+              <header>
+                <strong>{{ message.display_name }}</strong>
+                <time>{{ formatTime(message.created_at) }}</time>
+              </header>
+              <p>{{ message.body }}</p>
+            </article>
+          }
+        </div>
+        <div class="chat-compose">
+          <input
+            #chatInput
+            type="text"
+            aria-label="Temporary chat message"
+            placeholder="Write a temporary note..."
+            dir="ltr"
+            autocomplete="off"
+            spellcheck="true"
+            [attr.maxlength]="maxMessageLength"
+            (input)="onChatInput($event)"
+            (keydown.enter)="sendMessage(chatInput)"
+          />
+          <button
+            type="button"
+            class="primary-button"
+            [disabled]="sendingMessage() || !chatDraft().trim()"
+            (click)="sendMessage(chatInput)"
+          >
+            {{ sendingMessage() ? 'Sending...' : 'Send' }}
+          </button>
+        </div>
+      </section>
+    </main>
+  }
+</div>
