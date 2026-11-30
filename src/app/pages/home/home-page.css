@@ -1,0 +1,107 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 25rem);
+  /* Top-aligned so the mode buttons stay put when the panel changes height. */
+  align-content: start;
+  align-items: start;
+  gap: 4rem;
+  padding: clamp(3rem, 16vh, 9rem) 0 3rem;
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2.5rem, 7vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+h1 span {
+  display: block;
+}
+
+/* A resting text cursor after the final word. */
+.last-line::after {
+  content: '';
+  display: inline-block;
+  width: 0.07em;
+  height: 0.85em;
+  margin-left: 0.12em;
+  vertical-align: -0.08em;
+  background: var(--color-accent);
+}
+
+.intro p {
+  max-width: 26rem;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 1.125rem;
+}
+
+.panel {
+  padding: 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 1.5rem;
+  padding: 4px;
+  background: var(--color-field);
+  border-radius: 8px;
+}
+
+.mode-switch button {
+  padding: 0.5rem 0.25rem;
+  white-space: nowrap;
+  color: var(--color-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.mode-switch button:hover {
+  color: var(--color-text);
+}
+
+.mode-switch button[aria-pressed='true'] {
+  color: var(--color-text);
+  background: var(--color-border);
+}
+
+.notice {
+  margin: 1rem 0 0;
+  padding-left: 0.75rem;
+  color: var(--color-muted);
+  border-left: 3px solid var(--color-accent-warm);
+  font-size: 0.875rem;
+}
+
+.notice:empty {
+  display: none;
+}
+
+@media (max-width: 52rem) {
+  main {
+    grid-template-columns: minmax(0, 28rem);
+    justify-content: center;
+    gap: 2rem;
+    padding: 2.5rem 0;
+  }
+}

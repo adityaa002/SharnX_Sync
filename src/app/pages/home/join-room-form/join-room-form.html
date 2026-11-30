@@ -1,0 +1,40 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @let codeInvalid = form.controls.roomCode.touched && form.controls.roomCode.invalid;
+  @let nameInvalid = form.controls.displayName.touched && form.controls.displayName.invalid;
+
+  <div class="field">
+    <label for="join-room-code">Room code</label>
+    <input
+      id="join-room-code"
+      class="code-input"
+      type="text"
+      formControlName="roomCode"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      [attr.aria-invalid]="codeInvalid"
+      [attr.aria-describedby]="codeInvalid ? 'join-room-code-error' : null"
+    />
+    @if (codeInvalid) {
+      <p class="field-error" id="join-room-code-error">Enter the room code you were sent.</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="join-display-name">Display name</label>
+    <input
+      id="join-display-name"
+      type="text"
+      formControlName="displayName"
+      autocomplete="nickname"
+      [attr.maxlength]="maxNameLength"
+      [attr.aria-invalid]="nameInvalid"
+      [attr.aria-describedby]="nameInvalid ? 'join-display-name-error' : null"
+    />
+    @if (nameInvalid) {
+      <p class="field-error" id="join-display-name-error">Enter a display name.</p>
+    }
+  </div>
+
+  <button type="submit" class="primary-button">Join room</button>
+</form>

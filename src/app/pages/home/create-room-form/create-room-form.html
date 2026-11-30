@@ -1,0 +1,23 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @let nameInvalid = form.controls.displayName.touched && form.controls.displayName.invalid;
+
+  <div class="field">
+    <label for="create-display-name">Display name</label>
+    <input
+      id="create-display-name"
+      type="text"
+      formControlName="displayName"
+      autocomplete="nickname"
+      [attr.maxlength]="maxNameLength"
+      [attr.aria-invalid]="nameInvalid"
+      [attr.aria-describedby]="nameInvalid ? 'create-display-name-error' : null"
+    />
+    @if (nameInvalid) {
+      <p class="field-error" id="create-display-name-error">Enter a display name.</p>
+    }
+  </div>
+
+  <button type="submit" class="primary-button" [disabled]="pending()">
+    {{ pending() ? 'Creating room...' : 'Create room' }}
+  </button>
+</form>

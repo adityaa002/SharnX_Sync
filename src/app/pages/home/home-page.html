@@ -1,0 +1,41 @@
+<div class="page">
+  <header>
+    <app-brand-logo />
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>
+        <span>Create.</span>
+        <span>Share.</span>
+        <span class="last-line">Collaborate.</span>
+      </h1>
+      <p>A shared code editor for pairing, interviews and quick reviews. No account needed.</p>
+    </section>
+
+    <section class="panel" aria-label="Start collaborating">
+      <div class="mode-switch" role="group" aria-label="Room options">
+        <button
+          type="button"
+          [attr.aria-pressed]="mode() === 'create'"
+          (click)="selectMode('create')"
+        >
+          Create room
+        </button>
+        <button type="button" [attr.aria-pressed]="mode() === 'join'" (click)="selectMode('join')">
+          Join room
+        </button>
+      </div>
+
+      <!-- Both forms stay in the page so typed text survives switching between them. -->
+      <app-create-room-form
+        [hidden]="mode() !== 'create'"
+        [pending]="creating()"
+        (createRequested)="createRoom($event)"
+      />
+      <app-join-room-form [hidden]="mode() !== 'join'" (joinRequested)="joinRoom($event)" />
+
+      <p class="notice" role="status">{{ notice() }}</p>
+    </section>
+  </main>
+</div>
