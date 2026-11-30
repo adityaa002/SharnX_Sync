@@ -43,6 +43,17 @@ Room workspaces use Supabase Auth, Postgres, Realtime, and private Storage:
    short-lived chat, and the private file bucket.
 5. Run `npm start`, create a room, and share its code. Collaborators use that code to join.
 
+### Vercel deployment
+
+Add these environment variables in **Vercel → Project Settings → Environment Variables**:
+
+- `SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY`
+
+Set them for each deployment environment you use, then redeploy. The `npm run build` prebuild
+step injects them into the browser bundle. Keep the build command as `npm run build`; do not
+use a Supabase secret or `service_role` key.
+
 The workspace includes a shared JavaScript editor, online participant indicators, named code
 checkpoints with a side-by-side diff, private file sharing (10 MB per file), and temporary chat.
 Chat messages are hidden after 24 hours and cleaned up when a workspace loads or a new message
